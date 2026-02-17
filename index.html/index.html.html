@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monochrome Co.</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+body { font-family: 'Poppins', sans-serif; margin: 0; background: linear-gradient(135deg, #f0f8ff, #e6f7ff, #ffffff); }
+header { background: #f0f0f0; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 50; }
+.logo { font-size: 1.5em; color: #000; font-weight: 600; display: flex; align-items: center; cursor: pointer; }
+.header-logo { width: 40px; height: 40px; object-fit: contain; margin-right: 10px; }
+.header-actions { display: flex; align-items: center; gap: 15px; }
+.menu-btn { font-size: 1.6em; color: #4a90e2; cursor: pointer; transition: 0.2s; }
+.menu-btn:hover { color: #357abd; }
+
+.dropdown-menu { position: absolute; top: 65px; right: 20px; background: #fff; width: 220px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); display: none; overflow: hidden; z-index: 100; }
+.dropdown-menu a { display: block; padding: 12px 15px; text-decoration: none; color: #333; border-bottom: 1px solid #eee; font-weight: 500; cursor: pointer; }
+.dropdown-menu a:hover { background: #eef6ff; }
+
+main { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+#products { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.product { background: #e7f3ff; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; cursor: pointer; }
+.product:hover { transform: translateY(-8px); }
+.product img { width: 100%; height: 150px; border-radius: 8px; object-fit: cover; margin-bottom: 10px; background: #fff; padding: 5px; }
+
+.quantity-controls { margin-bottom: 10px; }
+.quantity-controls button { padding: 5px 10px; font-size: 1em; margin: 0 5px; border-radius: 5px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+.quantity-controls span { font-weight: 600; min-width: 20px; display: inline-block; text-align: center; }
+
+.add-to-cart { background: #4CAF50; color: white; border: none; border-radius: 30px; padding: 12px 20px; font-size: 1em; cursor: pointer; transition: 0.2s; }
+
+/* CART STYLING - Hidden by default */
+.cart { background: #f0f0f0; padding: 20px; margin-top: 40px; border-radius: 12px; display: none; }
+.cart ul { list-style: none; padding: 0; }
+.cart li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ddd; font-size: 0.95em; }
+.remove-item-btn { background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8em; margin-left: 10px;}
+.remove-item-btn:hover { background: #e55a5a; }
+
+.proceed-btn {
+  width: 100%; background: linear-gradient(90deg, #e6ac73, #d9822b); color: #fff; font-size: 1.25em; font-weight: 700; padding: 16px 18px; border: none; border-radius: 12px; cursor: pointer; margin-top: 15px; animation: pop 1.2s ease-in-out infinite alternate;
+}
+@keyframes pop { from { transform: scale(1); } to { transform: scale(1.02); } }
+
+/* MODAL STYLING */
+#checkout-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 9999; }
+#checkout-box { background: #fff; padding: 22px; border-radius: 14px; width: 92%; max-width: 420px; }
+#checkout-box input { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
+.pay-btn { width: 100%; padding: 10px; margin-top: 8px; background: #e6ac73; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; color: #fff; }
+.cancel-btn { width: 100%; padding: 10px; margin-top: 12px; background: #ff6b6b; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+/* TRACKER RECORD STYLING */
+.order-record-card { background: #fff; border: 1px solid #ddd; padding: 15px; margin-top: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 5px solid #4a90e2; text-align: left; }
+.order-header { border-bottom: 1px dashed #ccc; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.order-no { font-weight: 700; color: #4a90e2; font-size: 1.1em; }
+.order-date { font-size: 0.8em; color: #888; }
+.order-items-list { font-size: 0.9em; color: #444; margin: 10px 0; padding-left: 20px; }
+.order-status { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 20px; font-size: 0.8em; font-weight: 600; margin-top: 5px; }
+
+#about-contact, #delivery-tracker { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 30px; }
+.back-btn { background: #4a90e2; color: white; border-radius: 25px; padding: 10px 15px; margin-bottom: 20px; display: inline-block; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="showHome()">
+        <img src="logo.jpg" alt="Logo" class="header-logo">Monochrome Co.
+    </div>
+    <div class="header-actions">
+        <div class="menu-btn" onclick="toggleMenu('category-dropdown')" title="Shop by Category"><i class="fas fa-layer-group"></i></div>
+        <div class="menu-btn" onclick="showDeliveryTracker()" title="Track Order"><i class="fas fa-shipping-fast"></i></div>
+        <div class="menu-btn" onclick="toggleMenu('dropdown')"><i class="fas fa-bars"></i></div>
+    </div>
+</header>
+
+<div class="dropdown-menu" id="category-dropdown">
+    <a onclick="showVariants('Laptop'); closeMenus()">Laptop</a>
+    <a onclick="showVariants('Phone'); closeMenus()">Phone</a>
+    <a onclick="showVariants('Headphones'); closeMenus()">Headphones</a>
+    <a onclick="showVariants('Tablet'); closeMenus()">Tablet</a>
+    <a onclick="showVariants('Clothes'); closeMenus()">Clothes</a>
+    <a onclick="showVariants('Jewelries'); closeMenus()">Jewelries</a>
+    <a onclick="showVariants('Shoes'); closeMenus()">Shoes</a>
+    <a onclick="showVariants('Facials'); closeMenus()">Facials</a>
+</div>
+
+<div class="dropdown-menu" id="dropdown">
+    <a href="#" onclick="showHome(); closeMenus()">Home</a>
+    <a href="#" onclick="showAboutContact(); closeMenus()">About Us</a>
+</div>
+
+<main>
+    <div id="delivery-tracker" style="display:none;">
+        <div class="back-btn" onclick="showHome()">← Back</div>
+        <h2>Customer Order Tracker</h2>
+        <p style="font-size: 0.9em; color: #555;">Enter the mobile number to see the records.</p>
+        <input type="tel" id="track-input" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="width:100%; padding:12px; border-radius:8px; border:1px solid #ccc; margin-bottom:10px; font-size: 1.1em;">
+        <button onclick="trackOrder()" style="width:100%; padding:14px; background:#4a90e2; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Find My Records</button>
+        <div id="track-result-container" style="margin-top:20px;"></div>
+    </div>
+
+    <div id="products"></div>
+
+    <div class="cart" id="cart-section">
+        <h2>Your Cart</h2>
+        <ul id="cart-items"></ul>
+        <div style="margin-top:15px; border-top: 2px solid #ccc; padding-top: 10px;">
+            <p style="font-size: 1.1em; font-weight: 600;">Total: $<span id="total">0.00</span> / ₱<span id="total-peso">0.00</span></p>
+        </div>
+        <button class="proceed-btn" onclick="openCheckout()">PROCEED CHECKOUT</button>
+    </div>
+
+    <div id="about-contact" style="display:none;">
+        <div class="back-btn" onclick="showHome()">← Back</div>
+        <h2>About Us</h2>
+        <p>Welcome to Monochrome Co.! We provide high-quality electronics and fashion products for the modern lifestyle.</p>
+        <h3>Owners</h3>
+        <ul>
+            <li>Carl Juanitas</li>
+            <li>Aubrey Fernandez</li>
+            <li>Gabriel Armamento</li>
+            <li>Yuan Ugay</li>
+            <li>Renz Raymundo</li>
+        </ul>
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid #eee;">
+        <h2>Contact Us</h2>
+        <p>If you have any concerns or inquiries, feel free to reach out to us:</p>
+        <p><i class="fas fa-envelope"></i> <strong>Email:</strong> support@monochromeco.com</p>
+        <p><i class="fas fa-phone"></i> <strong>Mobile:</strong> +63 912 345 6789</p>
+        <p><i class="fas fa-map-marker-alt"></i> <strong>Office:</strong> Manila, Philippines</p>
+    </div>
+</main>
+
+<div id="checkout-modal">
+    <div id="checkout-box">
+        <h2>Checkout Details</h2>
+        <p style="font-weight:bold;">Final Total: ₱<span id="modal-total-peso">0.00</span></p>
+        <input id="c-name" type="text" placeholder="Full Name" oninput="this.value = this.value.replace(/[0-9]/g, '')">
+        <input id="c-number" type="tel" placeholder="Mobile Number" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        <input id="c-address" type="text" placeholder="Complete Address">
+        <h3>Payment Method</h3>
+        <button class="pay-btn" onclick="confirmCheckout('Cash on Delivery')">Cash on Delivery (COD)</button>
+        <button class="pay-btn" onclick="confirmCheckout('GCash')">GCASH</button>
+        <button class="cancel-btn" onclick="closeCheckout()">Cancel</button>
+    </div>
+</div>
+
+<script>
+let cart = [], total = 0, quantities = {};
+let customerRecords = []; 
+let globalOrderCount = 0; 
+const USD_TO_PHP = 57.871; 
+
+const productVariants = {
+    Laptop: [{ name: 'Gaming Laptop', price: 1200, image: 'gaming laptop.jpg' }, { name: 'Ultrabook', price: 1500, image: 'ultrabook.jpg' }, { name: 'Budget Laptop', price: 700, image: 'budget laptop.jpg' }],
+    Phone: [{ name: 'iPhone', price: 1000, image: 'iphone17.jpg' }, { name: 'Samsung Galaxy', price: 900, image: 'https://sm.mashable.com/mashable_in/seo/default/untitled-design-2023-08-21t170151914_kx4j.jpg' }, { name: 'Budget Phone', price: 300, image: 'Budget Phone.jpg' }],
+    Headphones: [{ name: 'Wireless Headphones', price: 200, image: 'wireless headphone.jpg' }, { name: 'Noise Cancelling', price: 250, image: 'noise cancelling.jpg' }, { name: 'Budget Headphones', price: 80, image: 'budget headphone.jpg' }],
+    Tablet: [{ name: 'iPad', price: 600, image: 'ipad.jpg' }, { name: 'Samsung Tab', price: 550, image: 'samsungtab.jpg' }, { name: 'Budget Tablet', price: 250, image: 'BudgTab.jpg' }],
+    Clothes: [{ name: 'T-Shirt', price: 25, image: 't-shirt.jpg' }, { name: 'Jeans', price: 50, image: 'jeans.jpg' }, { name: 'Jacket', price: 100, image: 'jacket.jpg' }],
+    Jewelries: [{ name: 'Necklace', price: 150, image: 'necklace.jpg' }, { name: 'Ring', price: 200, image: 'ring.jpg' }, { name: 'Bracelet', price: 120, image: 'bracelet.jpg' }],
+    Shoes: [{ name: 'Sneakers', price: 80, image: 'sneaker.jpg' }, { name: 'Boots', price: 120, image: 'boots.jpg' }, { name: 'Sandals', price: 40, image: 'sandals.jpg' }],
+    Facials: [{ name: 'Face Wash', price: 15, image: 'facewash.jpg' }, { name: 'Moisturizer', price: 25, image: 'moisturizer.jpg' }, { name: 'Sunscreen', price: 20, image: 'sunscreen.jpg' }]
+};
+
+const mainProducts = [
+    { category: 'Laptop', name: 'Laptop', price: 1000, image: 'Laptops.jpg' },
+    { category: 'Phone', name: 'Phone', price: 500, image: 'iphone.jpg' },
+    { category: 'Headphones', name: 'Headphones', price: 150, image: 'headphone.jpg' },
+    { category: 'Tablet', name: 'Tablet', price: 300, image: 'tablet.jpg' },
+    { category: 'Clothes', name: 'Clothes', price: 50, image: 'clothes.jpg' },
+    { category: 'Jewelries', name: 'Jewelries', price: 100, image: 'jewelries.jpg' },
+    { category: 'Shoes', name: 'Shoes', price: 80, image: 'shoes.jpg' },
+    { category: 'Facials', name: 'Facials', price: 20, image: 'facials.jpg' }
+];
+
+function loadMainProducts() {
+    hideSections();
+    const container = document.getElementById('products');
+    container.innerHTML = '';
+    mainProducts.forEach(item => {
+        const phpPrice = (item.price * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+        const card = document.createElement('div');
+        card.classList.add('product');
+        card.onclick = () => showVariants(item.category);
+        card.innerHTML = `<img src="${item.image}" alt="${item.name}"><h3>${item.name}</h3><p>$${item.price.toLocaleString()} / ₱${phpPrice}</p>`;
+        container.appendChild(card);
+    });
+}
+
+function showVariants(category) {
+    hideSections();
+    // SHOW the cart when in a category
+    document.getElementById('cart-section').style.display = 'block';
+    
+    const container = document.getElementById('products');
+    container.innerHTML = '<div class="back-btn" onclick="loadMainProducts()">← Back to Categories </div>';
+    productVariants[category].forEach(item => {
+        const phpPrice = (item.price * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+        const card = document.createElement('div');
+        card.classList.add('product');
+        card.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+            <h3>${item.name}</h3>
+            <p>$${item.price.toLocaleString()} / ₱${phpPrice}</p>
+            <div class="quantity-controls">
+                <button onclick="changeQty('${item.name}', -1)">-</button>
+                <span id="qty-${item.name}">1</span>
+                <button onclick="changeQty('${item.name}', 1)">+</button>
+            </div>
+            <button class="add-to-cart" onclick="addToCart('${item.name}', ${item.price})">Add to Cart</button>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function changeQty(name, delta) {
+    quantities[name] = (quantities[name] || 1) + delta;
+    if (quantities[name] < 1) quantities[name] = 1;
+    document.getElementById(`qty-${name}`).textContent = quantities[name];
+}
+
+function addToCart(name, price) {
+    let qty = quantities[name] || 1;
+    for (let i = 0; i < qty; i++) {
+        cart.push({ name, price });
+        total += price;
+    }
+    updateCart();
+    quantities[name] = 1;
+    if(document.getElementById(`qty-${name}`)) document.getElementById(`qty-${name}`).textContent = 1;
+}
+
+function removeFromCart(name) {
+    const index = cart.findLastIndex(item => item.name === name);
+    if (index !== -1) {
+        total -= cart[index].price;
+        cart.splice(index, 1);
+    }
+    updateCart();
+}
+
+function updateCart() {
+    const list = document.getElementById('cart-items');
+    list.innerHTML = '';
+    const grouped = {};
+    cart.forEach(item => {
+        if (grouped[item.name]) grouped[item.name].qty++;
+        else grouped[item.name] = { ...item, qty: 1 };
+    });
+    for (const key in grouped) {
+        const item = grouped[key];
+        const li = document.createElement('li');
+        const itemTotalPHP = (item.price * item.qty * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+        li.innerHTML = `<span><strong>${item.qty}x</strong> ${item.name} - (₱${itemTotalPHP})</span><button class="remove-item-btn" onclick="removeFromCart('${item.name}')">Remove</button>`;
+        list.appendChild(li);
+    }
+    document.getElementById('total').textContent = total.toLocaleString(undefined, {minimumFractionDigits: 2});
+    document.getElementById('total-peso').textContent = (total * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+}
+
+function openCheckout() {
+    if (total === 0) return alert("Cart empty");
+    document.getElementById("modal-total-peso").textContent = (total * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+    document.getElementById("checkout-modal").style.display = "flex";
+}
+
+function confirmCheckout(method) {
+    const nameInput = document.getElementById("c-name").value.trim();
+    const numInput = document.getElementById("c-number").value.trim();
+    const addressInput = document.getElementById("c-address").value.trim();
+
+    if (!nameInput || /\d/.test(nameInput)) return alert("Enter a valid name.");
+    if (numInput.length !== 11) return alert("Enter a valid mobile number.");
+    if (!addressInput) return alert("Please enter your complete address.");
+
+    globalOrderCount++; 
+    
+    const groupedItems = {};
+    cart.forEach(i => { groupedItems[i.name] = (groupedItems[i.name] || 0) + 1; });
+    const itemsList = Object.keys(groupedItems).map(key => `${groupedItems[key]}x ${key}`);
+    const finalPeso = (total * USD_TO_PHP).toLocaleString(undefined, {minimumFractionDigits: 2});
+    
+    customerRecords.push({
+        id: globalOrderCount,
+        customer: nameInput,
+        phone: numInput,
+        amount: finalPeso,
+        method: method,
+        items: itemsList,
+        address: addressInput,
+        time: new Date().toLocaleTimeString(),
+        date: new Date().toLocaleDateString()
+    });
+
+    alert(`Success! Order #${globalOrderCount} has been recorded.`);
+    cart = []; total = 0; updateCart(); closeCheckout();
+    document.getElementById("c-name").value = "";
+    document.getElementById("c-number").value = "";
+    document.getElementById("c-address").value = "";
+}
+
+function trackOrder() {
+    const input = document.getElementById('track-input').value;
+    const container = document.getElementById('track-result-container');
+    if (input.length !== 11) return alert("Please enter your 11-digit number.");
+
+    const match = customerRecords.filter(r => r.phone === input);
+    container.innerHTML = "";
+
+    if (match.length === 0) {
+        container.innerHTML = `<p style="color:red; text-align:center;">No records found for ${input}.</p>`;
+    } else {
+        match.forEach((record) => {
+            const card = document.createElement('div');
+            card.className = 'order-record-card';
+            card.innerHTML = `
+                <div class="order-header">
+                    <span class="order-no">Order #${record.id}</span>
+                    <span class="order-date">${record.date} | ${record.time}</span>
+                </div>
+                <p><strong>Customer:</strong> ${record.customer}</p>
+                <p><strong>Total:</strong> ₱${record.amount} (${record.method})</p>
+                <p><strong>Address:</strong> ${record.address}</p>
+                <p><strong>Items:</strong></p>
+                <ul class="order-items-list">${record.items.map(i => `<li>${i}</li>`).join('')}</ul>
+                <div class="order-status"><i class="fas fa-box"></i> Status: Preparing Order</div>
+            `;
+            container.appendChild(card);
+        });
+    }
+}
+
+function closeCheckout() { document.getElementById("checkout-modal").style.display = "none"; }
+
+function hideSections() { 
+    document.getElementById('about-contact').style.display = 'none'; 
+    document.getElementById('delivery-tracker').style.display = 'none'; 
+    document.getElementById('products').style.display = 'grid'; 
+    document.getElementById('cart-section').style.display = 'none'; 
+}
+
+function showHome() { 
+    hideSections(); 
+    loadMainProducts(); 
+}
+
+function showAboutContact() { 
+    hideSections(); 
+    document.getElementById('products').style.display='none'; 
+    document.getElementById('about-contact').style.display='block'; 
+}
+
+function showDeliveryTracker() { 
+    hideSections(); 
+    document.getElementById('products').style.display='none'; 
+    document.getElementById('delivery-tracker').style.display='block'; 
+}
+
+function toggleMenu(id) { 
+    const m = document.getElementById(id); 
+    const isVisible = (m.style.display === "block"); 
+    closeMenus(); 
+    m.style.display = isVisible ? "none" : "block"; 
+}
+
+function closeMenus() { 
+    document.getElementById('category-dropdown').style.display = 'none'; 
+    document.getElementById('dropdown').style.display = 'none'; 
+}
+
+loadMainProducts();
+</script>
+</body>
+</html>
